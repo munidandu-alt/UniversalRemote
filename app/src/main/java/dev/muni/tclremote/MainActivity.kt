@@ -3,9 +3,14 @@ package dev.muni.tclremote
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.DialogInterface
+import android.content.Intent
 import android.content.SharedPreferences
+import android.content.res.ColorStateList
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -17,6 +22,7 @@ import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
+import android.view.WindowInsets
 import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.widget.ArrayAdapter
@@ -25,6 +31,7 @@ import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ListView
+import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import java.net.ConnectException
@@ -40,8 +47,15 @@ class MainActivity : Activity(), RemoteConnection.Listener {
     private val certs by lazy { CertManager(applicationContext) } // first used on the io thread
 
     private lateinit var prefs: SharedPreferences
+    private lateinit var root: ScrollView
+    private lateinit var tvName: TextView
     private lateinit var status: TextView
+    private lateinit var statusDot: View
     private lateinit var volumeLabel: TextView
+    private lateinit var dpad: View
+    private lateinit var touchpad: TouchpadView
+    private lateinit var modeDpad: View
+    private lateinit var modeTouchpad: View
 
     private var conn: RemoteConnection? = null
     private var host: String? = null
@@ -51,16 +65,34 @@ class MainActivity : Activity(), RemoteConnection.Listener {
     private var chooser: AlertDialog? = null
     private var lastToast = 0L
 
+    private var haptics = true
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         prefs = getSharedPreferences("remote", Context.MODE_PRIVATE)
+        root = findViewById(R.id.root)
+        tvName = findViewById(R.id.tv_name)
         status = findViewById(R.id.status)
+        statusDot = findViewById(R.id.status_dot)
         volumeLabel = findViewById(R.id.volume_label)
+        dpad = findViewById(R.id.dpad)
+        touchpad = findViewById(R.id.touchpad)
+        modeDpad = findViewById(R.id.mode_dpad)
+        modeTouchpad = findViewById(R.id.mode_touchpad)
+
         host = prefs.getString(KEY_HOST, null)
+        haptics = prefs.getBoolean(KEY_HAPTICS, true)
+        applyKeepScreenOn(prefs.getBoolean(KEY_SCREEN_ON, false))
+        showTvName()
+        handleInsets()
 
         bindButtons()
-        status.setOnClickListener { host?.let { connect(it) } ?: chooseTv() }
+        setupNavigationMode()
+        findViewById<View>(R.id.status_bar).setOnClickListener {
+            val h = host
+            if (h != null && conn?.ready != true) connect(h) else chooseTv()
+        }
         findViewById<View>(R.id.btn_more).setOnClickListener { showMenu() }
     }
 
@@ -80,6 +112,23 @@ class MainActivity : Activity(), RemoteConnection.Listener {
     override fun onDestroy() {
         super.onDestroy()
         io.shutdownNow()
+    }
+
+    /** Draw behind the system bars (required from Android 15) and pad the content instead. */
+    private fun handleInsets() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
+        window.setDecorFitsSystemWindows(false)
+        val textBox = findViewById<View>(R.id.text_input)
+        root.setOnApplyWindowInsetsListener { v, insets ->
+            val types = WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout() or
+                WindowInsets.Type.ime()
+            val i = insets.getInsets(types)
+            v.setPadding(i.left, i.top, i.right, i.bottom)
+            if (insets.isVisible(WindowInsets.Type.ime()) && textBox.hasFocus()) {
+                v.post { root.smoothScrollTo(0, root.getChildAt(0).height) }
+            }
+            WindowInsets.CONSUMED
+        }
     }
 
     // ---------- buttons ----------
@@ -123,6 +172,7 @@ class MainActivity : Activity(), RemoteConnection.Listener {
         val textBox = findViewById<EditText>(R.id.text_input)
         val sendText = findViewById<View>(R.id.btn_send_text)
         sendText.setOnClickListener {
+            buzz(it)
             val t = textBox.text.toString()
             if (t.isEmpty()) return@setOnClickListener
             val c = conn
@@ -141,33 +191,76 @@ class MainActivity : Activity(), RemoteConnection.Listener {
         buildNumpad()
         val pad = findViewById<View>(R.id.numpad)
         findViewById<View>(R.id.btn_numpad).setOnClickListener {
-            pad.visibility = if (pad.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+            buzz(it)
+            val show = pad.visibility != View.VISIBLE
+            pad.visibility = if (show) View.VISIBLE else View.GONE
+            it.isSelected = show
         }
+    }
+
+    private fun setupNavigationMode() {
+        touchpad.onMove = { code -> send(code, touchpad) }
+        touchpad.onTap = { send(KeyEvent.KEYCODE_DPAD_CENTER, touchpad) }
+        modeDpad.setOnClickListener { setNavigationMode(false) }
+        modeTouchpad.setOnClickListener { setNavigationMode(true) }
+        setNavigationMode(prefs.getBoolean(KEY_TOUCHPAD, false))
+    }
+
+    private fun setNavigationMode(useTouchpad: Boolean) {
+        prefs.edit().putBoolean(KEY_TOUCHPAD, useTouchpad).apply()
+        dpad.visibility = if (useTouchpad) View.GONE else View.VISIBLE
+        touchpad.visibility = if (useTouchpad) View.VISIBLE else View.GONE
+        modeDpad.isSelected = !useTouchpad
+        modeTouchpad.isSelected = useTouchpad
     }
 
     private fun buildNumpad() {
         val pad = findViewById<LinearLayout>(R.id.numpad)
-        val keys = listOf(
+        val digits = listOf(
             "1" to KeyEvent.KEYCODE_1, "2" to KeyEvent.KEYCODE_2, "3" to KeyEvent.KEYCODE_3,
             "4" to KeyEvent.KEYCODE_4, "5" to KeyEvent.KEYCODE_5, "6" to KeyEvent.KEYCODE_6,
             "7" to KeyEvent.KEYCODE_7, "8" to KeyEvent.KEYCODE_8, "9" to KeyEvent.KEYCODE_9,
-            "Guide" to KeyEvent.KEYCODE_GUIDE, "0" to KeyEvent.KEYCODE_0, "Info" to KeyEvent.KEYCODE_INFO,
+            getString(R.string.guide) to KeyEvent.KEYCODE_GUIDE,
+            "0" to KeyEvent.KEYCODE_0,
+            getString(R.string.info) to KeyEvent.KEYCODE_INFO,
         )
-        keys.chunked(3).forEach { row ->
+        digits.chunked(3).forEach { row ->
             val line = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
             row.forEach { (label, code) ->
-                val b = Button(this, null, 0, R.style.Key).apply {
-                    text = label
-                    layoutParams = LinearLayout.LayoutParams(0, dp(52), 1f).apply {
-                        setMargins(dp(5), dp(5), dp(5), dp(5))
-                    }
-                    setOnClickListener { send(code, it) }
-                }
-                line.addView(b)
+                val accent = code == KeyEvent.KEYCODE_GUIDE || code == KeyEvent.KEYCODE_INFO
+                line.addView(keyButton(label, code, 54,
+                    if (accent) R.color.sky_bg else R.color.slate_bg,
+                    if (accent) R.color.sky_fg else R.color.slate_fg,
+                    if (accent) 15f else 20f))
             }
             pad.addView(line)
         }
+        // The four colour keys found on real TV remotes (used by TV guides and some apps).
+        val colours = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        listOf(
+            Triple(R.string.red, KeyEvent.KEYCODE_PROG_RED, R.color.red),
+            Triple(R.string.green, KeyEvent.KEYCODE_PROG_GREEN, R.color.green),
+            Triple(R.string.yellow, KeyEvent.KEYCODE_PROG_YELLOW, R.color.yellow),
+            Triple(R.string.blue, KeyEvent.KEYCODE_PROG_BLUE, R.color.blue),
+        ).forEach { (name, code, colour) ->
+            colours.addView(keyButton("", code, 40, colour, R.color.text, 12f).apply {
+                contentDescription = getString(name)
+            })
+        }
+        pad.addView(colours)
     }
+
+    private fun keyButton(label: String, code: Int, heightDp: Int, bg: Int, fg: Int, sizeSp: Float): Button =
+        Button(this, null, 0, R.style.Tile_Key).apply {
+            text = label
+            textSize = sizeSp
+            backgroundTintList = ColorStateList.valueOf(getColor(bg))
+            setTextColor(getColor(fg))
+            layoutParams = LinearLayout.LayoutParams(0, dp(heightDp), 1f).apply {
+                setMargins(dp(5), dp(5), dp(5), dp(5))
+            }
+            setOnClickListener { send(code, it) }
+        }
 
     private fun tap(id: Int, code: Int) {
         findViewById<View>(id).setOnClickListener { send(code, it) }
@@ -197,23 +290,29 @@ class MainActivity : Activity(), RemoteConnection.Listener {
             }
             true
         }
+        // Touches are handled above; this is what TalkBack and Switch Access trigger.
+        v.setOnClickListener { send(code, it) }
     }
 
     private fun app(id: Int, link: String) {
         findViewById<View>(id).setOnClickListener {
-            it.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+            buzz(it)
             val c = conn
             if (c == null || !c.ready) notConnected() else c.launchApp(link)
         }
     }
 
     private fun send(code: Int, v: View?) {
-        v?.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+        buzz(v)
         val c = conn
         if (c == null || !c.ready) {
             notConnected(); return
         }
         c.sendKey(code)
+    }
+
+    private fun buzz(v: View?) {
+        if (haptics) v?.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
     }
 
     private fun notConnected() {
@@ -248,9 +347,11 @@ class MainActivity : Activity(), RemoteConnection.Listener {
 
     private fun connect(h: String) {
         disconnect()
+        if (h != host) prefs.edit().remove(KEY_NAME).apply()
         host = h
         prefs.edit().putString(KEY_HOST, h).apply()
-        setStatus("Connecting to $h…", COLOR_WAIT)
+        showTvName()
+        setStatus("Connecting…", Tone.WAIT)
         val gen = connectGen
         io.execute {
             try {
@@ -263,7 +364,7 @@ class MainActivity : Activity(), RemoteConnection.Listener {
                     }
                 }
             } catch (t: Throwable) {
-                main.post { setStatus("Error: ${describe(t)}", COLOR_BAD) }
+                main.post { setStatus("Error: ${describe(t)}", Tone.BAD) }
             }
         }
     }
@@ -272,13 +373,14 @@ class MainActivity : Activity(), RemoteConnection.Listener {
         connectGen++
         conn?.close()
         conn = null
+        volumeLabel.text = ""
     }
 
     override fun onReady(c: RemoteConnection) {
         main.post {
             if (c !== conn) return@post
             pairedOnceFor = null
-            setStatus("● Connected to $host", COLOR_OK)
+            setStatus("Connected", Tone.OK)
         }
     }
 
@@ -291,15 +393,15 @@ class MainActivity : Activity(), RemoteConnection.Listener {
                 error is SocketTimeoutException || error is UnknownHostException
             when {
                 wasReady -> {
-                    setStatus("Connection lost, reconnecting…", COLOR_WAIT)
+                    setStatus("Connection lost, reconnecting…", Tone.WAIT)
                     val gen = connectGen
                     main.postDelayed({ if (gen == connectGen && started && conn == null) connect(h) }, 2000)
                 }
                 unreachable -> setStatus(
-                    "Can't reach $h. Is the TV on and on the same Wi-Fi? Tap to retry.", COLOR_BAD
+                    "Can't reach the TV. Is it on and on the same Wi-Fi? Tap to retry.", Tone.BAD
                 )
                 pairedOnceFor != h -> startPairing(h)
-                else -> setStatus("TV refused the connection (${describe(error)}). Tap to retry.", COLOR_BAD)
+                else -> setStatus("TV refused the connection (${describe(error)}). Tap to retry.", Tone.BAD)
             }
         }
     }
@@ -307,7 +409,7 @@ class MainActivity : Activity(), RemoteConnection.Listener {
     override fun onPower(c: RemoteConnection, on: Boolean) {
         main.post {
             if (c === conn && c.ready) {
-                setStatus(if (on) "● Connected to $host" else "● Connected (TV in standby)", COLOR_OK)
+                setStatus(if (on) "Connected" else "Connected · TV in standby", Tone.OK)
             }
         }
     }
@@ -315,7 +417,7 @@ class MainActivity : Activity(), RemoteConnection.Listener {
     override fun onVolume(c: RemoteConnection, level: Int, max: Int, muted: Boolean) {
         main.post {
             if (c !== conn) return@post
-            volumeLabel.text = if (muted) "Muted" else if (max > 0) "$level / $max" else ""
+            volumeLabel.text = if (muted) "Muted" else if (max > 0) "Volume $level" else ""
         }
     }
 
@@ -324,15 +426,17 @@ class MainActivity : Activity(), RemoteConnection.Listener {
     private fun startPairing(h: String) {
         disconnect()
         pairedOnceFor = h
-        setStatus("Pairing… a code will appear on your TV", COLOR_WAIT)
+        setStatus("Pairing… a code will appear on your TV", Tone.WAIT)
+        val name = getString(R.string.pairing_client_name)
         io.execute {
-            val session = PairingSession(h, certs.sslContext, certs.certificate, "TCL Remote")
+            certs.forgetTv(h)
+            val session = PairingSession(h, certs.sslContext, certs.certificate, name)
             try {
                 session.start()
                 main.post { askForCode(h, session, false) }
             } catch (t: Throwable) {
                 session.close()
-                main.post { setStatus("Pairing failed: ${describe(t)}. Tap to retry.", COLOR_BAD); pairedOnceFor = null }
+                main.post { setStatus("Pairing failed: ${describe(t)}. Tap to retry.", Tone.BAD); pairedOnceFor = null }
             }
         }
     }
@@ -346,9 +450,11 @@ class MainActivity : Activity(), RemoteConnection.Listener {
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS or
                 InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
             filters = arrayOf(InputFilter.AllCaps(), InputFilter.LengthFilter(6))
-            textSize = 26f
+            textSize = 28f
             gravity = Gravity.CENTER
             letterSpacing = 0.3f
+            setTextColor(getColor(R.color.text))
+            setHintTextColor(getColor(R.color.muted))
         }
         val box = FrameLayout(this).apply {
             setPadding(dp(24), dp(8), dp(24), 0)
@@ -362,7 +468,7 @@ class MainActivity : Activity(), RemoteConnection.Listener {
             .setNegativeButton("Cancel") { _, _ ->
                 io.execute { session.close() }
                 pairedOnceFor = null
-                setStatus("Pairing cancelled. Tap to retry.", COLOR_BAD)
+                setStatus("Pairing cancelled. Tap to retry.", Tone.BAD)
             }
             .create()
         dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
@@ -371,7 +477,7 @@ class MainActivity : Activity(), RemoteConnection.Listener {
     }
 
     private fun submitCode(h: String, session: PairingSession, code: String) {
-        setStatus("Checking code…", COLOR_WAIT)
+        setStatus("Checking code…", Tone.WAIT)
         io.execute {
             try {
                 session.finish(code)
@@ -384,7 +490,7 @@ class MainActivity : Activity(), RemoteConnection.Listener {
                 main.post { askForCode(h, session, true) }
             } catch (t: Throwable) {
                 session.close()
-                main.post { setStatus("Pairing failed: ${describe(t)}. Tap to retry.", COLOR_BAD); pairedOnceFor = null }
+                main.post { setStatus("Pairing failed: ${describe(t)}. Tap to retry.", Tone.BAD); pairedOnceFor = null }
             }
         }
     }
@@ -398,10 +504,11 @@ class MainActivity : Activity(), RemoteConnection.Listener {
 
         val layout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(20), dp(8), dp(20), 0)
+            setPadding(dp(24), dp(8), dp(24), 0)
         }
         val hint = TextView(this).apply {
-            text = "Searching your Wi-Fi for TVs… (phone and TV must be on the same network)"
+            text = "Searching your Wi-Fi for TVs…\nYour phone and TV must be on the same network."
+            setTextColor(getColor(R.color.muted))
             setPadding(0, 0, 0, dp(8))
         }
         val list = ListView(this).apply {
@@ -412,6 +519,8 @@ class MainActivity : Activity(), RemoteConnection.Listener {
             setHint("Or type the TV's IP address")
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
             setText(host ?: "")
+            setTextColor(getColor(R.color.text))
+            setHintTextColor(getColor(R.color.muted))
         }
         layout.addView(hint)
         layout.addView(list)
@@ -433,7 +542,10 @@ class MainActivity : Activity(), RemoteConnection.Listener {
         list.setOnItemClickListener { _, _, pos, _ ->
             dialog.dismiss()
             pairedOnceFor = null
-            connect(devices[pos].host)
+            val d = devices[pos]
+            connect(d.host)
+            prefs.edit().putString(KEY_NAME, d.name).apply()
+            showTvName()
         }
         dialog.setOnShowListener {
             dialog.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener {
@@ -457,35 +569,110 @@ class MainActivity : Activity(), RemoteConnection.Listener {
     }
 
     private fun showMenu() {
-        val items = arrayOf("Choose TV", "Pair again", "Disconnect")
+        val screenOn = prefs.getBoolean(KEY_SCREEN_ON, false)
+        val items = arrayOf(
+            "Choose TV",
+            "Pair again",
+            "Disconnect",
+            "Vibrate on press: " + if (haptics) "On" else "Off",
+            "Keep screen on: " + if (screenOn) "On" else "Off",
+            "Privacy policy",
+            "About",
+        )
         AlertDialog.Builder(this).setItems(items) { _, which ->
             when (which) {
                 0 -> chooseTv()
                 1 -> host?.let { startPairing(it) } ?: chooseTv()
                 2 -> {
                     disconnect()
-                    setStatus("Disconnected. Tap to reconnect.", COLOR_BAD)
+                    setStatus("Disconnected. Tap to reconnect.", Tone.BAD)
                 }
+                3 -> {
+                    haptics = !haptics
+                    prefs.edit().putBoolean(KEY_HAPTICS, haptics).apply()
+                }
+                4 -> {
+                    prefs.edit().putBoolean(KEY_SCREEN_ON, !screenOn).apply()
+                    applyKeepScreenOn(!screenOn)
+                }
+                5 -> openLink(getString(R.string.privacy_policy_url))
+                6 -> showAbout()
             }
         }.show()
     }
 
-    // ---------- helpers ----------
-
-    private fun setStatus(text: String, color: Int) {
-        status.text = text
-        status.setTextColor(color)
+    private fun showAbout() {
+        val version = try {
+            packageManager.getPackageInfo(packageName, 0).versionName
+        } catch (_: Exception) {
+            null
+        }
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.app_name))
+            .setMessage(
+                "Version ${version ?: "?"}\n\n" +
+                    "A Wi-Fi remote for TCL TVs running Google TV or Android TV. " +
+                    "Your phone talks directly to your TV on your home network; " +
+                    "nothing is sent anywhere else.\n\n" +
+                    getString(R.string.disclaimer) + "\n\n" +
+                    "Google TV and Android TV are trademarks of Google LLC. TCL is a trademark of " +
+                    "TCL Corporation. App names are trademarks of their owners."
+            )
+            .setPositiveButton("OK", null)
+            .setNeutralButton("Privacy policy") { _, _ -> openLink(getString(R.string.privacy_policy_url)) }
+            .show()
     }
 
-    private fun describe(t: Throwable?): String =
-        t?.message?.takeIf { it.isNotBlank() } ?: t?.javaClass?.simpleName ?: "unknown error"
+    private fun openLink(url: String) {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        } catch (_: ActivityNotFoundException) {
+            Toast.makeText(this, url, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun applyKeepScreenOn(on: Boolean) {
+        if (on) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+    }
+
+    // ---------- helpers ----------
+
+    private enum class Tone(val color: Int) {
+        OK(R.color.status_ok), WAIT(R.color.status_wait), BAD(R.color.status_bad)
+    }
+
+    private fun setStatus(text: String, tone: Tone) {
+        status.text = text
+        val c = getColor(tone.color)
+        status.setTextColor(if (tone == Tone.WAIT) getColor(R.color.muted) else c)
+        statusDot.backgroundTintList = ColorStateList.valueOf(c)
+    }
+
+    private fun showTvName() {
+        val h = host
+        tvName.text = when {
+            h == null -> getString(R.string.no_tv)
+            else -> prefs.getString(KEY_NAME, null)?.takeIf { it.isNotBlank() } ?: "TV at $h"
+        }
+    }
+
+    private fun describe(t: Throwable?): String {
+        var e = t
+        while (e != null) {
+            if (e is CertManager.TvCertificateChangedException) return "the TV's identity changed, pair again"
+            e = e.cause
+        }
+        return t?.message?.takeIf { it.isNotBlank() } ?: t?.javaClass?.simpleName ?: "unknown error"
+    }
 
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
 
     companion object {
         private const val KEY_HOST = "host"
-        private const val COLOR_OK = 0xFF6FCF7F.toInt()
-        private const val COLOR_WAIT = 0xFFE0B84C.toInt()
-        private const val COLOR_BAD = 0xFFE57373.toInt()
+        private const val KEY_NAME = "name"
+        private const val KEY_HAPTICS = "haptics"
+        private const val KEY_SCREEN_ON = "screen_on"
+        private const val KEY_TOUCHPAD = "touchpad"
     }
 }

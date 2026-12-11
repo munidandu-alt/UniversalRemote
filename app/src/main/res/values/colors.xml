@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Surfaces -->
+    <color name="bg">#0D1117</color>
+    <color name="surface">#171C24</color>
+    <color name="surface_hi">#222934</color>
+    <color name="stroke">#2A3240</color>
+    <color name="text">#F0F3F8</color>
+    <color name="muted">#8C96A8</color>
+
+    <!-- Solid accents -->
+    <color name="blue">#3B82F6</color>
+    <color name="blue_dark">#2563EB</color>
+    <color name="red">#EF4444</color>
+    <color name="green">#22C55E</color>
+    <color name="yellow">#EAB308</color>
+    <color name="status_ok">#4ADE80</color>
+    <color name="status_wait">#FBBF24</color>
+    <color name="status_bad">#F87171</color>
+
+    <!-- Tonal pairs: dark background + light foreground of the same hue -->
+    <color name="slate_bg">#222934</color>
+    <color name="slate_fg">#DCE2EC</color>
+    <color name="teal_bg">#12363A</color>
+    <color name="teal_fg">#5EEAD4</color>
+    <color name="violet_bg">#2A2448</color>
+    <color name="violet_fg">#C4B5FD</color>
+    <color name="amber_bg">#3A2E12</color>
+    <color name="amber_fg">#FCD34D</color>
+    <color name="orange_bg">#3D2416</color>
+    <color name="orange_fg">#FDBA74</color>
+    <color name="blue_bg">#172B4D</color>
+    <color name="blue_fg">#93C5FD</color>
+    <color name="green_bg">#14331F</color>
+    <color name="green_fg">#86EFAC</color>
+    <color name="red_bg">#3D1A1C</color>
+    <color name="red_fg">#FCA5A5</color>
+    <color name="sky_bg">#0F3045</color>
+    <color name="sky_fg">#7DD3FC</color>
+
+    <!-- Streaming app chips -->
+    <color name="youtube">#E62117</color>
+    <color name="netflix">#1C1C1C</color>
+    <color name="netflix_red">#E50914</color>
+    <color name="prime">#1A98FF</color>
+    <color name="disney">#123A9C</color>
+
+    <color name="ripple">#33FFFFFF</color>
+    <color name="ic_launcher_background">#0D1117</color>
+</resources>

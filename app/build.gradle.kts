@@ -1,25 +1,54 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
 }
 
+// Upload-key settings for Google Play. Read from keystore.properties (never committed)
+// or, on CI, from environment variables. See PLAY_STORE.md.
+val keystoreProps = Properties().apply {
+    val f = rootProject.file("keystore.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+fun signingValue(key: String, env: String): String? =
+    keystoreProps.getProperty(key) ?: System.getenv(env)?.takeIf { it.isNotBlank() }
+
+val uploadStoreFile = signingValue("storeFile", "UPLOAD_STORE_FILE")
+val hasUploadKey = uploadStoreFile != null && rootProject.file(uploadStoreFile).exists()
+
 android {
     namespace = "dev.muni.tclremote"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "dev.muni.tclremote"
         minSdk = 24
-        targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        targetSdk = 36
+        versionCode = 2
+        versionName = "2.0"
+    }
+
+    signingConfigs {
+        if (hasUploadKey) {
+            create("upload") {
+                storeFile = rootProject.file(uploadStoreFile!!)
+                storePassword = signingValue("storePassword", "UPLOAD_STORE_PASSWORD")
+                keyAlias = signingValue("keyAlias", "UPLOAD_KEY_ALIAS")
+                keyPassword = signingValue("keyPassword", "UPLOAD_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
         release {
-            isMinifyEnabled = false
-            // Signed with the debug key so the APK installs straight away.
-            signingConfig = signingConfigs.getByName("debug")
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            // Without an upload key the release build is signed with the debug key so the APK
+            // still installs for testing. Google Play rejects debug-signed bundles.
+            signingConfig = if (hasUploadKey) signingConfigs.getByName("upload")
+            else signingConfigs.getByName("debug")
         }
     }
 

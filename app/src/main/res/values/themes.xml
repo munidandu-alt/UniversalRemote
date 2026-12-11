@@ -1,55 +1,151 @@
 <resources>
     <style name="AppTheme" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">#111318</item>
-        <item name="android:statusBarColor">#111318</item>
-        <item name="android:navigationBarColor">#111318</item>
-        <item name="android:colorAccent">#4C8DF6</item>
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:colorBackground">@color/bg</item>
+        <item name="android:colorPrimary">@color/blue</item>
+        <item name="android:colorAccent">@color/blue</item>
+        <item name="android:textColorPrimary">@color/text</item>
+        <item name="android:textColorSecondary">@color/muted</item>
+        <item name="android:alertDialogTheme">@style/DialogTheme</item>
+        <!-- Used up to Android 14; from Android 15 the app is always drawn edge to edge. -->
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@color/bg</item>
     </style>
 
-    <style name="Key">
+    <style name="DialogTheme" parent="android:Theme.Material.Dialog.Alert">
+        <item name="android:colorAccent">@color/blue_fg</item>
+        <item name="android:windowBackground">@drawable/bg_dialog</item>
+        <item name="android:textColorPrimary">@color/text</item>
+    </style>
+
+    <!-- Tile: rounded square, icon above a short label. Colour it with backgroundTint + textColor + drawableTint. -->
+    <style name="Tile">
         <item name="android:layout_width">0dp</item>
-        <item name="android:layout_height">56dp</item>
+        <item name="android:layout_height">68dp</item>
         <item name="android:layout_weight">1</item>
         <item name="android:layout_margin">5dp</item>
         <item name="android:minWidth">0dp</item>
         <item name="android:minHeight">0dp</item>
-        <item name="android:padding">0dp</item>
-        <item name="android:background">@drawable/btn_key</item>
-        <item name="android:textColor">#E6E9EF</item>
-        <item name="android:textSize">17sp</item>
+        <item name="android:paddingTop">12dp</item>
+        <item name="android:paddingBottom">8dp</item>
+        <item name="android:paddingStart">2dp</item>
+        <item name="android:paddingEnd">2dp</item>
+        <item name="android:drawablePadding">3dp</item>
+        <item name="android:background">@drawable/bg_tile</item>
+        <item name="android:backgroundTint">@color/slate_bg</item>
+        <item name="android:textColor">@color/slate_fg</item>
+        <item name="android:drawableTint">@color/slate_fg</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:textAllCaps">false</item>
+        <item name="android:maxLines">1</item>
         <item name="android:gravity">center</item>
-        <item name="android:stateListAnimator">@null</item>
+        <item name="android:stateListAnimator">@animator/press_scale</item>
     </style>
 
-    <style name="Key.Column">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_weight">0</item>
-        <item name="android:textSize">24sp</item>
+    <!-- Tile laid out sideways: icon to the left of the label. -->
+    <style name="Tile.Inline">
+        <item name="android:layout_height">52dp</item>
+        <item name="android:paddingTop">0dp</item>
+        <item name="android:paddingBottom">0dp</item>
+        <item name="android:paddingStart">18dp</item>
+        <item name="android:paddingEnd">18dp</item>
+        <item name="android:drawablePadding">8dp</item>
+        <item name="android:textSize">15sp</item>
     </style>
 
-    <style name="Key.App">
+    <!-- Plain text key, used for the number pad. -->
+    <style name="Tile.Key">
+        <item name="android:layout_height">54dp</item>
+        <item name="android:paddingTop">0dp</item>
+        <item name="android:paddingBottom">0dp</item>
+        <item name="android:textSize">20sp</item>
+    </style>
+
+    <!-- Round icon button. Colour with backgroundTint + tint. -->
+    <style name="Round">
+        <item name="android:layout_width">56dp</item>
+        <item name="android:layout_height">56dp</item>
+        <item name="android:background">@drawable/bg_circle</item>
+        <item name="android:backgroundTint">@color/slate_bg</item>
+        <item name="android:tint">@color/slate_fg</item>
+        <item name="android:scaleType">center</item>
+        <item name="android:stateListAnimator">@animator/press_scale</item>
+    </style>
+
+    <!-- Coloured pill for the streaming-app shortcuts. -->
+    <style name="AppChip">
+        <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">44dp</item>
-        <item name="android:textSize">13sp</item>
-    </style>
-
-    <style name="Arrow">
-        <item name="android:layout_width">78dp</item>
-        <item name="android:layout_height">78dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_margin">4dp</item>
         <item name="android:minWidth">0dp</item>
         <item name="android:minHeight">0dp</item>
-        <item name="android:background">@drawable/btn_arrow</item>
-        <item name="android:textColor">#E6E9EF</item>
-        <item name="android:textSize">26sp</item>
-        <item name="android:stateListAnimator">@null</item>
+        <item name="android:padding">0dp</item>
+        <item name="android:background">@drawable/bg_pill</item>
+        <item name="android:textColor">#FFFFFFFF</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:gravity">center</item>
+        <item name="android:stateListAnimator">@animator/press_scale</item>
     </style>
 
-    <style name="Label">
+    <!-- Arrow on the d-pad ring. -->
+    <style name="Arrow">
+        <item name="android:layout_width">84dp</item>
+        <item name="android:layout_height">84dp</item>
+        <item name="android:background">@drawable/bg_arrow</item>
+        <item name="android:tint">@color/slate_fg</item>
+        <item name="android:scaleType">fitCenter</item>
+        <item name="android:padding">24dp</item>
+    </style>
+
+    <!-- + / − half of a volume or channel rocker. -->
+    <style name="RockerKey">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">64dp</item>
+        <item name="android:background">@drawable/bg_rocker_key</item>
+        <item name="android:scaleType">center</item>
+    </style>
+
+    <style name="RockerLabel">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.15</item>
+    </style>
+
+    <style name="Segment">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">36dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingStart">18dp</item>
+        <item name="android:paddingEnd">18dp</item>
+        <item name="android:background">@drawable/bg_segment</item>
+        <item name="android:textColor">@color/segment_text</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
+    <style name="SectionTitle">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:gravity">center</item>
-        <item name="android:textColor">#8A93A3</item>
+        <item name="android:textColor">@color/muted</item>
         <item name="android:textSize">12sp</item>
-        <item name="android:layout_marginTop">6dp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.1</item>
+        <item name="android:layout_marginStart">6dp</item>
+        <item name="android:layout_marginBottom">6dp</item>
+    </style>
+
+    <style name="Card">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/bg_card</item>
+        <item name="android:layout_marginTop">14dp</item>
+        <item name="android:padding">12dp</item>
     </style>
 </resources>

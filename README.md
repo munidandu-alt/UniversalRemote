@@ -1,4 +1,4 @@
-# TCL Remote (for TCL Google TV / Android TV)
+# Remote for TCL TV (Google TV / Android TV)
 
 A Wi‑Fi remote for TCL TVs running Google TV or Android TV. It uses the same
 pairing protocol as Google's own TV remote (Android TV Remote v2), so you get a
@@ -6,13 +6,18 @@ pairing protocol as Google's own TV remote (Android TV Remote v2), so you get a
 
 ## Features
 - Finds the TV on your Wi‑Fi automatically, or you can type its IP address
-- Power, Input, Settings, Search
-- D‑pad with hold‑to‑repeat, OK, Back, Home, Menu
+- Colour‑coded buttons: red Power, teal Input, violet Search, brand‑coloured app shortcuts,
+  teal volume and amber channel rockers, blue OK and Play
+- D‑pad with hold‑to‑repeat, or a swipe **touchpad** mode (tap = OK)
+- Back, Home, Menu
 - Volume and channel (hold to repeat), Mute, and the phone's own volume buttons control the TV
 - Media keys: previous, rewind, play/pause, fast‑forward, next
 - One‑tap YouTube, Netflix, Prime Video and Disney+
-- Number pad (1‑9, 0, Guide, Info)
+- Number pad (1‑9, 0, Guide, Info) with the red / green / yellow / blue keys
 - Typing into the TV's search box
+- Options: vibrate on press, keep screen on
+
+Publishing on Google Play: see [PLAY_STORE.md](PLAY_STORE.md).
 
 ## Getting the APK
 
@@ -25,7 +30,7 @@ pairing protocol as Google's own TV remote (Android TV Remote v2), so you get a
 ### Option B: let GitHub build it (no Android Studio needed)
 1. Create a private repo on GitHub and push this folder to it.
 2. The "Build APK" workflow runs automatically (Actions tab).
-3. Download the `TCL-Remote-apk` artifact from the finished run, unzip it, and copy the APK to your phone.
+3. Download the `TCL-Remote-apk` artifact (or `TCL-Remote-play-bundle` for Play) from the finished run, unzip it, and copy the APK to your phone.
 
 ### Installing on the phone
 Open the APK on your phone and allow "Install unknown apps" for your file manager or browser when asked.
