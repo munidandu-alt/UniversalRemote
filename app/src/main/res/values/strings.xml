@@ -1,26 +1,21 @@
 <resources>
-    <string name="app_name">Remote for TCL TV</string>
-    <string name="pairing_client_name">Phone remote</string>
+    <string name="app_name">Universal Remote</string>
+    <string name="pairing_client_name">Universal Remote</string>
+    <string name="remote_engraving">UNIVERSAL REMOTE</string>
 
-    <string name="no_tv">No TV selected</string>
-    <string name="status_tap_to_choose">Tap here to choose your TV</string>
+    <string name="no_tv">Select TV</string>
+    <string name="status_tap_to_choose">Tap to find or choose your TV</string>
     <string name="more_options">More options</string>
+    <string name="remote_style">Remote style</string>
 
     <string name="power">Power</string>
-    <string name="input">Input</string>
+    <string name="input">Source</string>
+    <string name="type_short">Type</string>
     <string name="settings">Settings</string>
     <string name="search">Search</string>
-
-    <string name="app_youtube">YouTube</string>
-    <string name="app_netflix">Netflix</string>
-    <string name="app_prime">Prime Video</string>
-    <string name="app_disney">Disney+</string>
-
-    <string name="mode_dpad">D-pad</string>
-    <string name="mode_touchpad">Touchpad</string>
-    <string name="touchpad">Touchpad. Swipe to move, tap to select.</string>
-    <string name="touchpad_hint_1">Swipe to move</string>
-    <string name="touchpad_hint_2">Tap to select</string>
+    <string name="numbers">123</string>
+    <string name="arrows">Arrows</string>
+    <string name="clear_short">Del</string>
 
     <string name="up">Up</string>
     <string name="down">Down</string>
@@ -38,30 +33,20 @@
     <string name="channel_up">Channel up</string>
     <string name="channel_down">Channel down</string>
     <string name="mute">Mute</string>
-    <string name="numbers">123</string>
-    <string name="numbers_desc">Show number pad</string>
 
-    <string name="media">MEDIA</string>
-    <string name="previous">Previous</string>
     <string name="rewind">Rewind</string>
     <string name="play_pause">Play or pause</string>
+    <string name="play_pause_short">Play / Pause</string>
     <string name="fast_forward">Fast forward</string>
-    <string name="next">Next</string>
+    <string name="forward_short">Forward</string>
 
-    <string name="keyboard">TYPE ON TV</string>
+    <string name="keyboard">Type on TV</string>
     <string name="keyboard_hint">Open a search box on the TV first</string>
-    <string name="text_to_send">Text to send</string>
+    <string name="text_to_send">Type text for TV…</string>
     <string name="send">Send</string>
-    <string name="delete">Delete</string>
+    <string name="delete">Backspace</string>
     <string name="enter">Enter</string>
 
-    <string name="guide">Guide</string>
-    <string name="info">Info</string>
-    <string name="red">Red</string>
-    <string name="green">Green</string>
-    <string name="yellow">Yellow</string>
-    <string name="blue">Blue</string>
-
-    <string name="disclaimer">Independent app, not affiliated with or endorsed by TCL. Works with TCL TVs running Google TV or Android TV.</string>
+    <string name="disclaimer">Independent universal remote app, not affiliated with or endorsed by Google, TCL, Samsung, LG, Roku, Sony, or any TV manufacturer.</string>
     <string name="privacy_policy_url">https://munidandu-alt.github.io/TCLRemote/privacy.html</string>
 </resources>

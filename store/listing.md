@@ -1,52 +1,39 @@
-# Google Play store listing
+# Google Play Store Listing — Universal Remote
 
 Copy these into Play Console > Grow users > Store presence > Main store listing.
 
 ## App name (30 characters max)
-Remote for TCL TV
+Universal Remote
 
 ## Short description (80 characters max)
-Wi-Fi remote for TCL Google TV and Android TV. Touchpad, keyboard, no ads.
+Simple, zero-scroll TV remote for everyone — Google TV, Roku, Samsung, LG & IR.
 
 ## Full description (4000 characters max)
-Lost the remote again? Control your TCL Google TV or Android TV straight from your phone over Wi-Fi.
+A clean, simple universal TV remote designed to feel just like holding a real physical remote — easy to read and use for everyone, from kids to grandparents.
 
-Set-up takes seconds: the app finds your TV on your network, a code appears on the TV screen, you type it in, and you're connected. After that it reconnects on its own every time you open it.
+ZERO SCROLLING. ZERO CLUTTER.
+• Every everyday button fits comfortably on one screen — no scrolling up and down
+• Large, clearly labeled buttons inspired by classic minimalist remotes: Power, Type (instant keyboard), Settings, D-Pad & OK, Volume, Mute, 123 Numbers, Channel, and Back / Home / Menu
+• Classic matte physical remote feel with 3D sculpted rubber buttons, top signal LED, gentle vibration, and optional click sound
+• Switchable classic hardware styles in the menu (Classic Matte, 2000s Brushed Silver, 90s Retro Putty, Midnight Obsidian)
+• Big 0–9 number pad swaps cleanly in place with one tap on "123"
+• Hold-to-repeat arrows, volume, and channel rockers
+• Your phone's own volume buttons control the TV while connected
 
-WHAT YOU GET
-• Power, Input, Settings and Search keys
-• Big d-pad with OK, or switch to touchpad mode and just swipe
-• Hold-to-repeat arrows, volume and channel
-• Your phone's own volume buttons control the TV
-• Mute, Back, Home and Menu
-• Media keys: play/pause, rewind, fast-forward, previous, next
-• One-tap shortcuts to YouTube, Netflix, Prime Video and Disney+
-• Number pad with Guide, Info and the red, green, yellow and blue keys
-• Type on your TV with your phone's keyboard: much faster for searching
-• Clear, colour-coded buttons that are easy to find in a dark room
-• Optional vibration on press and keep-screen-on mode
+WORKS WITH ALMOST ANY TV
+• Google TV & Android TV (TCL, Sony Bravia, Hisense, Philips, Nvidia Shield, Chromecast, Xiaomi, Sharp, Onn, Panasonic)
+• Roku TVs & Streaming Players (TCL Roku TV, Hisense Roku TV, Roku Express, Stick, Ultra)
+• Samsung Smart TVs (Tizen 2016+)
+• LG Smart TVs (webOS)
+• Built-in Phone IR Blaster on IR-equipped phones
 
 PRIVATE BY DESIGN
-No account, no ads, no tracking. Your phone talks directly to your TV on your home network and nothing is sent anywhere else.
+No accounts, no ads, no subscriptions, no tracking. Your phone talks directly to your TV on your home Wi-Fi network (or via your phone's IR emitter).
 
-WORKS WITH
-TCL TVs running Google TV or Android TV (most TCL smart TVs from 2019 onwards). It also works with other Google TV / Android TV sets. It does not work with TCL Roku TVs.
-
-TIPS
-• Your phone and TV must be on the same Wi-Fi network.
-• To turn the TV on from the app, enable Settings > System > Power > Network standby (or "Wake on network") on the TV.
-• If your TV isn't found, type its IP address (on the TV: Settings > Network & Internet > your Wi-Fi).
-
-Remote for TCL TV is an independent app, not affiliated with or endorsed by TCL or Google. TCL is a trademark of TCL Corporation. Google TV and Android TV are trademarks of Google LLC.
+Universal Remote is an independent app and is not affiliated with or endorsed by Google, TCL, Samsung, LG, Roku, Sony, or any TV manufacturer. All trademarks belong to their respective owners.
 
 ## Category
-Tools (or Video Players & Editors)
+Tools
 
 ## Tags
-TV remote, Google TV, Android TV
-
-## Graphics
-- App icon 512x512: store/icon-512.png
-- Feature graphic 1024x500: store/feature-graphic.png
-- Phone screenshots: at least 2 (recommended 4-8), 1080x1920 or larger, taken from the real app on a phone.
-  Suggested shots: d-pad screen, touchpad mode, number pad with colour keys, "Type on TV", the pairing code dialog.
+Universal TV remote, simple TV remote, Google TV remote, Roku remote, Samsung TV remote, LG remote

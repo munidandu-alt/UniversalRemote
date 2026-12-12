@@ -30,7 +30,7 @@ jobs:
           UPLOAD_STORE_PASSWORD: ${{ secrets.UPLOAD_STORE_PASSWORD }}
           UPLOAD_KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
           UPLOAD_KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
-        run: chmod +x gradlew && ./gradlew assembleRelease bundleRelease --no-daemon
+        run: chmod +x gradlew && ./gradlew assembleDebug assembleRelease bundleRelease --no-daemon
 
       - name: Remove upload key
         if: always()
@@ -38,9 +38,9 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: TCL-Remote-apk
+          name: Universal-Remote-apk
           path: app/build/outputs/apk/release/*.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: TCL-Remote-play-bundle
+          name: Universal-Remote-play-bundle
           path: app/build/outputs/bundle/release/*.aab

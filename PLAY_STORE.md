@@ -42,7 +42,7 @@ Play requires a public privacy-policy URL. `docs/privacy.html` is ready:
 
 ## 3. Play Console
 
-1. **Create app**: name "Remote for TCL TV", app, free.
+1. **Create app**: name "Universal Remote", app, free.
 2. **Play App Signing**: accept (Google holds the app signing key; you keep the upload key).
 3. **Store listing**: text in `store/listing.md`, icon `store/icon-512.png`,
    feature graphic `store/feature-graphic.png`, and at least 2 phone screenshots from the real app.
@@ -50,8 +50,7 @@ Play requires a public privacy-policy URL. `docs/privacy.html` is ready:
    - Privacy policy: the URL from step 2.
    - Ads: No.
    - App access: "All functionality is available without special access", and add a note:
-     "Requires a Google TV / Android TV on the same Wi-Fi network. Without a TV the app shows
-     the TV picker; every button and screen can still be opened."
+     "Controls smart TVs on the same Wi-Fi network (Google TV/Android TV, Roku, Samsung Tizen, LG webOS) or via built-in phone IR blaster. Tap Demo Mode in the TV picker to test every button and remote skin without a TV."
    - Content rating (IARC): category Utility/Productivity; answer No to all content questions.
    - Target audience: 13+ (or 18+). Not designed for children.
    - Data safety: **No data collected, no data shared.** The app sends button presses and

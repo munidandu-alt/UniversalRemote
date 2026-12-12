@@ -1,221 +1,176 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/bg"
-    android:clipToPadding="false"
-    android:fillViewport="true">
+    android:clipChildren="false"
+    android:clipToPadding="false">
 
+    <!-- Minimalistic Fire TV / Apple TV-inspired physical remote: single page, zero scrolling -->
     <LinearLayout
+        android:id="@+id/remote_body"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="match_parent"
+        android:layout_gravity="center"
+        android:layout_marginStart="14dp"
+        android:layout_marginTop="10dp"
+        android:layout_marginEnd="14dp"
+        android:layout_marginBottom="12dp"
+        android:clipChildren="false"
+        android:clipToPadding="false"
         android:orientation="vertical"
-        android:paddingStart="12dp"
-        android:paddingTop="8dp"
-        android:paddingEnd="12dp"
+        android:paddingStart="16dp"
+        android:paddingTop="10dp"
+        android:paddingEnd="16dp"
         android:paddingBottom="16dp">
 
-        <!-- ===== Header: which TV, connection state, menu ===== -->
+        <!-- ===== Hardware Top Bezel: Subtle Glowing IR LED + TV Pill + Menu ===== -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:orientation="vertical">
+
+            <!-- Pure minimalist hardware IR LED dot (no text label) -->
+            <View
+                android:id="@+id/ir_led"
+                android:layout_width="8dp"
+                android:layout_height="8dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginBottom="8dp" />
 
             <LinearLayout
-                android:id="@+id/status_bar"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_margin="4dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_tile"
-                android:backgroundTint="@color/surface"
-                android:clickable="true"
-                android:focusable="true"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
                 android:gravity="center_vertical"
-                android:minHeight="60dp"
-                android:orientation="horizontal"
-                android:paddingStart="14dp"
-                android:paddingTop="8dp"
-                android:paddingEnd="14dp"
-                android:paddingBottom="8dp">
-
-                <ImageView
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
-                    android:background="@drawable/bg_circle"
-                    android:backgroundTint="@color/blue_bg"
-                    android:importantForAccessibility="no"
-                    android:padding="8dp"
-                    android:src="@drawable/ic_tv"
-                    android:tint="@color/blue_fg" />
+                android:orientation="horizontal">
 
                 <LinearLayout
+                    android:id="@+id/status_bar"
                     android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginEnd="8dp"
                     android:layout_weight="1"
-                    android:orientation="vertical">
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp">
 
-                    <TextView
-                        android:id="@+id/tv_name"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:ellipsize="end"
-                        android:fontFamily="sans-serif-medium"
-                        android:maxLines="1"
-                        android:text="@string/no_tv"
-                        android:textColor="@color/text"
-                        android:textSize="16sp" />
+                    <View
+                        android:id="@+id/status_dot"
+                        android:layout_width="10dp"
+                        android:layout_height="10dp"
+                        android:layout_marginEnd="10dp"
+                        android:background="@drawable/bg_dot"
+                        android:backgroundTint="@color/status_bad" />
 
                     <LinearLayout
-                        android:layout_width="match_parent"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
+                        android:layout_weight="1"
+                        android:orientation="vertical">
 
-                        <View
-                            android:id="@+id/status_dot"
-                            android:layout_width="8dp"
-                            android:layout_height="8dp"
-                            android:layout_marginEnd="6dp"
-                            android:background="@drawable/bg_dot"
-                            android:backgroundTint="@color/status_bad" />
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/tv_name"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:ellipsize="end"
+                                android:fontFamily="sans-serif-medium"
+                                android:maxLines="1"
+                                android:text="@string/no_tv"
+                                android:textColor="@color/text"
+                                android:textSize="15sp" />
+
+                            <TextView
+                                android:id="@+id/protocol_badge"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="6dp"
+                                android:fontFamily="sans-serif-medium"
+                                android:paddingStart="6dp"
+                                android:paddingTop="1dp"
+                                android:paddingEnd="6dp"
+                                android:paddingBottom="1dp"
+                                android:textColor="@color/muted"
+                                android:textSize="10sp"
+                                android:visibility="gone" />
+                        </LinearLayout>
 
                         <TextView
                             android:id="@+id/status"
-                            android:layout_width="0dp"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1"
+                            android:ellipsize="end"
+                            android:maxLines="1"
                             android:text="@string/status_tap_to_choose"
                             android:textColor="@color/muted"
-                            android:textSize="12sp" />
+                            android:textSize="11sp" />
                     </LinearLayout>
                 </LinearLayout>
-            </LinearLayout>
 
-            <ImageButton
-                android:id="@+id/btn_more"
-                style="@style/Round"
-                android:layout_width="52dp"
-                android:layout_height="52dp"
-                android:layout_margin="4dp"
-                android:backgroundTint="@color/surface"
-                android:contentDescription="@string/more_options"
-                android:src="@drawable/ic_more" />
+                <ImageButton
+                    android:id="@+id/btn_more"
+                    style="@style/HardwareIconBtn"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:contentDescription="@string/more_options"
+                    android:src="@drawable/ic_more" />
+            </LinearLayout>
         </LinearLayout>
 
-        <!-- ===== Power / Input / Settings / Search ===== -->
+        <!-- ===== Band 1: Clean Top Hardware Row (Power · Type · Settings) ===== -->
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_height="0dp"
+            android:layout_marginTop="14dp"
+            android:layout_weight="0.95"
+            android:gravity="center_vertical"
             android:orientation="horizontal">
 
             <Button
                 android:id="@+id/btn_power"
-                style="@style/Tile"
-                android:backgroundTint="@color/red"
+                style="@style/EssentialBtn"
                 android:drawableTop="@drawable/ic_power"
-                android:drawableTint="#FFFFFFFF"
-                android:text="@string/power"
-                android:textColor="#FFFFFFFF" />
+                android:text="@string/power" />
 
             <Button
-                android:id="@+id/btn_input"
-                style="@style/Tile"
-                android:backgroundTint="@color/teal_bg"
-                android:drawableTop="@drawable/ic_input"
-                android:drawableTint="@color/teal_fg"
-                android:text="@string/input"
-                android:textColor="@color/teal_fg" />
+                android:id="@+id/btn_keyboard"
+                style="@style/EssentialBtn"
+                android:drawableTop="@drawable/ic_keyboard"
+                android:text="@string/type_short" />
 
             <Button
                 android:id="@+id/btn_settings"
-                style="@style/Tile"
+                style="@style/EssentialBtn"
                 android:drawableTop="@drawable/ic_settings"
                 android:text="@string/settings" />
-
-            <Button
-                android:id="@+id/btn_search"
-                style="@style/Tile"
-                android:backgroundTint="@color/violet_bg"
-                android:drawableTop="@drawable/ic_search"
-                android:drawableTint="@color/violet_fg"
-                android:text="@string/search"
-                android:textColor="@color/violet_fg" />
         </LinearLayout>
 
-        <!-- ===== Streaming apps ===== -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:orientation="horizontal"
-            android:paddingStart="1dp"
-            android:paddingEnd="1dp">
-
-            <Button
-                android:id="@+id/app_youtube"
-                style="@style/AppChip"
-                android:backgroundTint="@color/youtube"
-                android:text="@string/app_youtube" />
-
-            <Button
-                android:id="@+id/app_netflix"
-                style="@style/AppChip"
-                android:backgroundTint="@color/netflix"
-                android:text="@string/app_netflix"
-                android:textColor="@color/netflix_red" />
-
-            <Button
-                android:id="@+id/app_prime"
-                style="@style/AppChip"
-                android:backgroundTint="@color/prime"
-                android:text="@string/app_prime" />
-
-            <Button
-                android:id="@+id/app_disney"
-                style="@style/AppChip"
-                android:backgroundTint="@color/disney"
-                android:text="@string/app_disney" />
-        </LinearLayout>
-
-        <!-- ===== D-pad / Touchpad switch ===== -->
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginTop="16dp"
-            android:background="@drawable/bg_segment_track"
-            android:orientation="horizontal"
-            android:padding="3dp">
-
-            <TextView
-                android:id="@+id/mode_dpad"
-                style="@style/Segment"
-                android:text="@string/mode_dpad" />
-
-            <TextView
-                android:id="@+id/mode_touchpad"
-                style="@style/Segment"
-                android:text="@string/mode_touchpad" />
-        </LinearLayout>
-
-        <!-- ===== Navigation ===== -->
+        <!-- ===== Band 2: Hero Centerpiece (Giant Fire/Apple-style D-Pad, or Clean Net 0–9 Grid) ===== -->
         <FrameLayout
+            android:id="@+id/center_deck"
             android:layout_width="match_parent"
-            android:layout_height="272dp"
-            android:layout_marginTop="12dp">
+            android:layout_height="0dp"
+            android:layout_marginTop="14dp"
+            android:layout_weight="3.65"
+            android:clipChildren="false"
+            android:clipToPadding="false">
 
-            <RelativeLayout
-                android:id="@+id/dpad"
-                android:layout_width="264dp"
-                android:layout_height="264dp"
-                android:layout_gravity="center"
-                android:background="@drawable/bg_dpad">
+            <!-- View A: Giant Classic Circular D-Pad + Raised OK Dome -->
+            <dev.muni.tclremote.SquareDpadFrame
+                android:id="@+id/dpad_ring"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_gravity="center">
 
                 <ImageButton
                     android:id="@+id/btn_up"
@@ -251,345 +206,225 @@
 
                 <Button
                     android:id="@+id/btn_ok"
-                    android:layout_width="104dp"
-                    android:layout_height="104dp"
+                    android:layout_width="102dp"
+                    android:layout_height="102dp"
                     android:layout_centerInParent="true"
-                    android:background="@drawable/bg_ok"
                     android:fontFamily="sans-serif-medium"
                     android:minWidth="0dp"
                     android:minHeight="0dp"
                     android:stateListAnimator="@animator/press_scale"
                     android:text="@string/ok"
-                    android:textAllCaps="false"
+                    android:textAllCaps="true"
                     android:textColor="#FFFFFFFF"
-                    android:textSize="22sp" />
-            </RelativeLayout>
+                    android:textSize="23sp" />
+            </dev.muni.tclremote.SquareDpadFrame>
 
-            <dev.muni.tclremote.TouchpadView
-                android:id="@+id/touchpad"
+            <!-- View B: Sleek Minimalist Net/Grid 0–9 Keypad (hairline lattice, zero heavy boxes) -->
+            <LinearLayout
+                android:id="@+id/deck_numpad"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:layout_marginStart="4dp"
-                android:layout_marginEnd="4dp"
-                android:contentDescription="@string/touchpad"
-                android:visibility="gone" />
+                android:layout_marginStart="6dp"
+                android:layout_marginEnd="6dp"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:orientation="horizontal">
+
+                    <Button android:id="@+id/num_1" style="@style/NetNumKey" android:text="1" />
+                    <View android:id="@+id/div_v1" style="@style/NetDividerV" />
+                    <Button android:id="@+id/num_2" style="@style/NetNumKey" android:text="2" />
+                    <View android:id="@+id/div_v2" style="@style/NetDividerV" />
+                    <Button android:id="@+id/num_3" style="@style/NetNumKey" android:text="3" />
+                </LinearLayout>
+
+                <View android:id="@+id/div_h1" style="@style/NetDividerH" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:orientation="horizontal">
+
+                    <Button android:id="@+id/num_4" style="@style/NetNumKey" android:text="4" />
+                    <View android:id="@+id/div_v3" style="@style/NetDividerV" />
+                    <Button android:id="@+id/num_5" style="@style/NetNumKey" android:text="5" />
+                    <View android:id="@+id/div_v4" style="@style/NetDividerV" />
+                    <Button android:id="@+id/num_6" style="@style/NetNumKey" android:text="6" />
+                </LinearLayout>
+
+                <View android:id="@+id/div_h2" style="@style/NetDividerH" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:orientation="horizontal">
+
+                    <Button android:id="@+id/num_7" style="@style/NetNumKey" android:text="7" />
+                    <View android:id="@+id/div_v5" style="@style/NetDividerV" />
+                    <Button android:id="@+id/num_8" style="@style/NetNumKey" android:text="8" />
+                    <View android:id="@+id/div_v6" style="@style/NetDividerV" />
+                    <Button android:id="@+id/num_9" style="@style/NetNumKey" android:text="9" />
+                </LinearLayout>
+
+                <View android:id="@+id/div_h3" style="@style/NetDividerH" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:orientation="horizontal">
+
+                    <Button android:id="@+id/num_del" style="@style/NetActionKey" android:text="@string/clear_short" />
+                    <View android:id="@+id/div_v7" style="@style/NetDividerV" />
+                    <Button android:id="@+id/num_0" style="@style/NetNumKey" android:text="0" />
+                    <View android:id="@+id/div_v8" style="@style/NetDividerV" />
+                    <Button android:id="@+id/num_ok" style="@style/NetActionKey" android:text="@string/ok" />
+                </LinearLayout>
+            </LinearLayout>
         </FrameLayout>
 
-        <!-- ===== Back / Home / Menu ===== -->
+        <!-- ===== Band 3: Middle Rocker Deck (VOL Rocker | Mute + Vol + 123 | CH Rocker) ===== -->
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:gravity="center"
-            android:orientation="horizontal">
-
-            <ImageButton
-                android:id="@+id/btn_back"
-                style="@style/Round"
-                android:layout_width="60dp"
-                android:layout_height="60dp"
-                android:layout_marginStart="20dp"
-                android:layout_marginEnd="20dp"
-                android:contentDescription="@string/back"
-                android:src="@drawable/ic_back" />
-
-            <ImageButton
-                android:id="@+id/btn_home"
-                style="@style/Round"
-                android:layout_width="60dp"
-                android:layout_height="60dp"
-                android:layout_marginStart="20dp"
-                android:layout_marginEnd="20dp"
-                android:backgroundTint="@color/blue_bg"
-                android:contentDescription="@string/home"
-                android:src="@drawable/ic_home"
-                android:tint="@color/blue_fg" />
-
-            <ImageButton
-                android:id="@+id/btn_menu"
-                style="@style/Round"
-                android:layout_width="60dp"
-                android:layout_height="60dp"
-                android:layout_marginStart="20dp"
-                android:layout_marginEnd="20dp"
-                android:contentDescription="@string/menu"
-                android:src="@drawable/ic_menu" />
-        </LinearLayout>
-
-        <!-- ===== Volume rocker / Mute + 123 / Channel rocker ===== -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_height="0dp"
+            android:layout_marginTop="14dp"
+            android:layout_weight="2.5"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
+            <!-- Left: Tall Sculpted Volume Seesaw Rocker -->
             <LinearLayout
+                android:id="@+id/vol_rocker"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="5dp"
-                android:layout_marginEnd="5dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="4dp"
+                android:layout_marginEnd="10dp"
                 android:layout_weight="1"
-                android:background="@drawable/bg_rocker"
-                android:backgroundTint="@color/teal_bg"
                 android:gravity="center_horizontal"
-                android:orientation="vertical">
+                android:orientation="vertical"
+                android:paddingTop="6dp"
+                android:paddingBottom="8dp">
 
                 <ImageButton
                     android:id="@+id/btn_vol_up"
                     style="@style/RockerKey"
                     android:contentDescription="@string/volume_up"
-                    android:src="@drawable/ic_add"
-                    android:tint="@color/teal_fg" />
+                    android:src="@drawable/ic_add" />
 
                 <TextView
+                    android:id="@+id/label_vol"
                     style="@style/RockerLabel"
                     android:importantForAccessibility="no"
-                    android:text="@string/vol"
-                    android:textColor="@color/teal_fg" />
+                    android:text="@string/vol" />
 
                 <ImageButton
                     android:id="@+id/btn_vol_down"
                     style="@style/RockerKey"
                     android:contentDescription="@string/volume_down"
-                    android:src="@drawable/ic_remove"
-                    android:tint="@color/teal_fg" />
+                    android:src="@drawable/ic_remove" />
             </LinearLayout>
 
+            <!-- Center: Mute (top), Live Volume Readout (mid), 123 / Arrows toggle (bottom) -->
             <LinearLayout
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:gravity="center_horizontal"
-                android:orientation="vertical">
+                android:layout_height="match_parent"
+                android:layout_weight="1.05"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:paddingStart="2dp"
+                android:paddingEnd="2dp">
 
                 <Button
                     android:id="@+id/btn_mute"
-                    style="@style/Tile"
-                    android:layout_width="match_parent"
-                    android:layout_weight="0"
-                    android:backgroundTint="@color/orange_bg"
+                    style="@style/CenterStackBtn"
                     android:drawableTop="@drawable/ic_mute"
-                    android:drawableTint="@color/orange_fg"
-                    android:text="@string/mute"
-                    android:textColor="@color/orange_fg" />
+                    android:text="@string/mute" />
 
                 <TextView
                     android:id="@+id/volume_label"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:layout_marginBottom="4dp"
+                    android:fontFamily="monospace"
                     android:gravity="center"
+                    android:maxLines="1"
                     android:minHeight="16dp"
                     android:textColor="@color/muted"
-                    android:textSize="12sp" />
+                    android:textSize="11sp" />
 
                 <Button
-                    android:id="@+id/btn_numpad"
-                    style="@style/Tile"
-                    android:layout_width="match_parent"
-                    android:layout_weight="0"
-                    android:backgroundTint="@color/violet_bg"
-                    android:contentDescription="@string/numbers_desc"
+                    android:id="@+id/btn_numpad_toggle"
+                    style="@style/CenterStackBtn"
                     android:drawableTop="@drawable/ic_dialpad"
-                    android:drawableTint="@color/violet_fg"
-                    android:text="@string/numbers"
-                    android:textColor="@color/violet_fg" />
+                    android:text="@string/numbers" />
             </LinearLayout>
 
+            <!-- Right: Tall Sculpted Channel Seesaw Rocker -->
             <LinearLayout
+                android:id="@+id/ch_rocker"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="5dp"
-                android:layout_marginEnd="5dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="10dp"
+                android:layout_marginEnd="4dp"
                 android:layout_weight="1"
-                android:background="@drawable/bg_rocker"
-                android:backgroundTint="@color/amber_bg"
                 android:gravity="center_horizontal"
-                android:orientation="vertical">
+                android:orientation="vertical"
+                android:paddingTop="6dp"
+                android:paddingBottom="8dp">
 
                 <ImageButton
                     android:id="@+id/btn_ch_up"
                     style="@style/RockerKey"
                     android:contentDescription="@string/channel_up"
-                    android:src="@drawable/ic_up"
-                    android:tint="@color/amber_fg" />
+                    android:src="@drawable/ic_up" />
 
                 <TextView
+                    android:id="@+id/label_ch"
                     style="@style/RockerLabel"
                     android:importantForAccessibility="no"
-                    android:text="@string/ch"
-                    android:textColor="@color/amber_fg" />
+                    android:text="@string/ch" />
 
                 <ImageButton
                     android:id="@+id/btn_ch_down"
                     style="@style/RockerKey"
                     android:contentDescription="@string/channel_down"
-                    android:src="@drawable/ic_down"
-                    android:tint="@color/amber_fg" />
+                    android:src="@drawable/ic_down" />
             </LinearLayout>
         </LinearLayout>
 
-        <!-- ===== Number pad + colour keys (built in code, hidden until "123") ===== -->
+        <!-- ===== Band 4: Bottom Anchor Navigation Bar (Back · Home · Menu) ===== -->
         <LinearLayout
-            android:id="@+id/numpad"
-            style="@style/Card"
-            android:orientation="vertical"
-            android:padding="7dp"
-            android:visibility="gone" />
-
-        <!-- ===== Media ===== -->
-        <LinearLayout
-            style="@style/Card"
-            android:orientation="vertical">
-
-            <TextView
-                style="@style/SectionTitle"
-                android:text="@string/media" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:orientation="horizontal">
-
-                <ImageButton
-                    android:id="@+id/btn_prev"
-                    style="@style/Round"
-                    android:layout_width="46dp"
-                    android:layout_height="46dp"
-                    android:layout_margin="5dp"
-                    android:contentDescription="@string/previous"
-                    android:src="@drawable/ic_prev" />
-
-                <ImageButton
-                    android:id="@+id/btn_rew"
-                    style="@style/Round"
-                    android:layout_width="46dp"
-                    android:layout_height="46dp"
-                    android:layout_margin="5dp"
-                    android:contentDescription="@string/rewind"
-                    android:src="@drawable/ic_rewind" />
-
-                <ImageButton
-                    android:id="@+id/btn_play"
-                    style="@style/Round"
-                    android:layout_width="60dp"
-                    android:layout_height="60dp"
-                    android:layout_margin="5dp"
-                    android:backgroundTint="@color/blue"
-                    android:contentDescription="@string/play_pause"
-                    android:src="@drawable/ic_play_pause"
-                    android:tint="#FFFFFFFF" />
-
-                <ImageButton
-                    android:id="@+id/btn_ff"
-                    style="@style/Round"
-                    android:layout_width="46dp"
-                    android:layout_height="46dp"
-                    android:layout_margin="5dp"
-                    android:contentDescription="@string/fast_forward"
-                    android:src="@drawable/ic_forward" />
-
-                <ImageButton
-                    android:id="@+id/btn_next"
-                    style="@style/Round"
-                    android:layout_width="46dp"
-                    android:layout_height="46dp"
-                    android:layout_margin="5dp"
-                    android:contentDescription="@string/next"
-                    android:src="@drawable/ic_next" />
-            </LinearLayout>
-        </LinearLayout>
-
-        <!-- ===== Keyboard ===== -->
-        <LinearLayout
-            style="@style/Card"
-            android:orientation="vertical">
-
-            <TextView
-                style="@style/SectionTitle"
-                android:layout_marginBottom="0dp"
-                android:text="@string/keyboard" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:layout_marginBottom="8dp"
-                android:text="@string/keyboard_hint"
-                android:textColor="@color/muted"
-                android:textSize="12sp" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <EditText
-                    android:id="@+id/text_input"
-                    android:layout_width="0dp"
-                    android:layout_height="52dp"
-                    android:layout_margin="4dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_input"
-                    android:hint="@string/text_to_send"
-                    android:imeOptions="actionSend"
-                    android:importantForAutofill="no"
-                    android:inputType="text"
-                    android:paddingStart="16dp"
-                    android:paddingEnd="16dp"
-                    android:textColor="@color/text"
-                    android:textColorHint="@color/muted" />
-
-                <ImageButton
-                    android:id="@+id/btn_send_text"
-                    style="@style/Round"
-                    android:layout_width="52dp"
-                    android:layout_height="52dp"
-                    android:layout_margin="4dp"
-                    android:backgroundTint="@color/blue"
-                    android:contentDescription="@string/send"
-                    android:src="@drawable/ic_send"
-                    android:tint="#FFFFFFFF" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal">
-
-                <Button
-                    android:id="@+id/btn_del"
-                    style="@style/Tile.Inline"
-                    android:layout_margin="4dp"
-                    android:backgroundTint="@color/red_bg"
-                    android:drawableStart="@drawable/ic_backspace"
-                    android:drawableTint="@color/red_fg"
-                    android:text="@string/delete"
-                    android:textColor="@color/red_fg" />
-
-                <Button
-                    android:id="@+id/btn_enter"
-                    style="@style/Tile.Inline"
-                    android:layout_margin="4dp"
-                    android:backgroundTint="@color/green_bg"
-                    android:drawableStart="@drawable/ic_enter"
-                    android:drawableTint="@color/green_fg"
-                    android:text="@string/enter"
-                    android:textColor="@color/green_fg" />
-            </LinearLayout>
-        </LinearLayout>
-
-        <TextView
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:gravity="center"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
-            android:text="@string/disclaimer"
-            android:textColor="#5C6577"
-            android:textSize="11sp" />
+            android:layout_height="0dp"
+            android:layout_marginTop="14dp"
+            android:layout_weight="0.98"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btn_back"
+                style="@style/EssentialBtn"
+                android:drawableTop="@drawable/ic_back"
+                android:text="@string/back" />
+
+            <Button
+                android:id="@+id/btn_home"
+                style="@style/EssentialBtn"
+                android:drawableTop="@drawable/ic_home"
+                android:text="@string/home" />
+
+            <Button
+                android:id="@+id/btn_menu"
+                style="@style/EssentialBtn"
+                android:drawableTop="@drawable/ic_menu"
+                android:text="@string/menu" />
+        </LinearLayout>
     </LinearLayout>
-</ScrollView>
+</FrameLayout>
