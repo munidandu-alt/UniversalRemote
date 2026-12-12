@@ -5,3 +5,11 @@ local.properties
 *.iml
 .DS_Store
 captures/
+
+# Build outputs & signing secrets: never commit these
+*.apk
+*.aab
+keystore.properties
+*.jks
+*.keystore
+google-services.json

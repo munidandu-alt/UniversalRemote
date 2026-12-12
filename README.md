@@ -1,43 +1,43 @@
-# TCL Remote (for TCL Google TV / Android TV)
+# Universal Remote
 
-A Wi‑Fi remote for TCL TVs running Google TV or Android TV. It uses the same
-pairing protocol as Google's own TV remote (Android TV Remote v2), so you get a
-6‑character code on the TV the first time, then it just connects.
+A compact, zero-scroll physical TV remote for Android inspired by classic living-room remotes (Fire TV / Apple TV / classic matte remotes). Designed with large, clearly labeled buttons that fit cleanly on one screen.
+
+## Supported TVs
+- **Google TV & Android TV** (TCL, Sony Bravia, Hisense, Philips, Nvidia Shield, Chromecast, Xiaomi, Sharp, Onn, Panasonic) — Android TV Remote v2 over Wi-Fi with pinned TLS
+- **Roku TVs & Streaming Players** (TCL Roku TV, Hisense Roku TV, Roku Express, Stick, Ultra) — Roku ECP over Wi-Fi
+- **Samsung Smart TVs (Tizen 2016+)** — Local WebSocket remote with pinned TLS and saved pairing token
+- **LG Smart TVs (webOS)** — SSAP WebSocket + pointer input socket with saved client key
+- **Infrared (IR) Blaster** — Built-in Android `ConsumerIrManager` support for Samsung, LG, Sony, TCL, Hisense, Vizio, Philips, and Toshiba/Insignia on IR-equipped phones
+- **Demo Mode** — Built-in preview mode to test every button and theme without a TV connected
 
 ## Features
-- Finds the TV on your Wi‑Fi automatically, or you can type its IP address
-- Power, Input, Settings, Search
-- D‑pad with hold‑to‑repeat, OK, Back, Home, Menu
-- Volume and channel (hold to repeat), Mute, and the phone's own volume buttons control the TV
-- Media keys: previous, rewind, play/pause, fast‑forward, next
-- One‑tap YouTube, Netflix, Prime Video and Disney+
-- Number pad (1‑9, 0, Guide, Info)
-- Typing into the TV's search box
+- **Single-page, zero-scroll layout**: Power, Type, Settings; giant circular D-Pad + OK; middle Volume & Channel rockers with Mute and `123` toggle; bottom Back, Home, and Menu bar
+- **In-place `123` net keypad**: Swaps cleanly in place of the D-Pad without scrolling
+- **Instant Type on TV popup**: Send text (or dictate using your phone keyboard's mic) plus quick Search, Delete, and Enter keys
+- **Visual Theme Palette**: Classic Matte (default), 2000s Brushed Silver, 90s Retro Putty, and Midnight Obsidian
+- **Tactile physical feel**: 3D sculpted buttons, top IR signal LED pulse, vibration feedback, and optional rubber-dome click sound
+- **Unified discovery & multi-TV profiles**: Automatic mDNS + SSDP Wi-Fi discovery, 14-brand manual selector, and saved TV switching
+- **Private by design**: 100% local — no accounts, no ads, no analytics, no tracking
 
-## Getting the APK
+Publishing on Google Play: see [PLAY_STORE.md](PLAY_STORE.md).
 
-### Option A: Android Studio
-1. Open this folder in Android Studio (File > Open).
-2. Let Gradle sync (it downloads the Android SDK pieces it needs).
-3. Build > Build App Bundle(s) / APK(s) > Build APK(s).
-4. The APK is in `app/build/outputs/apk/debug/`. Or press Run with your phone plugged in.
+## Building the APK / AAB
 
-### Option B: let GitHub build it (no Android Studio needed)
-1. Create a private repo on GitHub and push this folder to it.
-2. The "Build APK" workflow runs automatically (Actions tab).
-3. Download the `TCL-Remote-apk` artifact from the finished run, unzip it, and copy the APK to your phone.
+### Option A: Local build (Gradle / Android Studio)
+1. Open this folder in Android Studio (or run `.\gradlew.bat assembleDebug` from a terminal with `ANDROID_HOME` configured).
+2. For a Play Store release bundle, configure `keystore.properties` (see [PLAY_STORE.md](PLAY_STORE.md)) and run `.\gradlew.bat bundleRelease`.
 
-### Installing on the phone
-Open the APK on your phone and allow "Install unknown apps" for your file manager or browser when asked.
+### Option B: GitHub Actions
+1. Push to GitHub — the **Build APK and Play Store bundle** workflow runs automatically in the Actions tab.
+2. Download `Universal-Remote-apk` or `Universal-Remote-play-bundle` from the completed run.
 
 ## First use
-1. Phone and TV on the same Wi‑Fi, TV switched on.
-2. Open the app, tap your TV in the list (or type its IP: on the TV, Settings > Network & Internet > your Wi‑Fi).
-3. A code appears on the TV. Type it into the phone and tap Pair.
+1. Connect your phone and TV to the same Wi-Fi network (or choose an IR brand on IR-equipped phones).
+2. Open the app and tap your TV in the discovered list (or tap **Brands** to select your TV brand/model and enter its IP).
+3. Approve the pairing code or on-screen TV prompt once — after that, the app reconnects automatically.
 
 ## Troubleshooting
-- **TV not found in the list:** type the IP manually. Some routers block device discovery on guest networks.
-- **"Can't reach":** the TV is off, asleep with network standby disabled, or on a different network. On the TV, turn on Settings > System > Power > "Wake on network" / "Network standby" so Power can wake it.
-- **Code keeps failing or the TV stopped responding:** menu (⋮) > Pair again.
-- **Typing does nothing:** open the search box on the TV first so a text field is focused.
-- **TCL Roku TV:** this app is for Google TV / Android TV models only.
+- **TV not found automatically:** Tap **Brands** to choose your brand/model and enter the TV's IP address (found in TV Settings → Network). Some guest Wi-Fi networks isolate devices.
+- **"Can't reach TV":** Confirm the TV is powered on and on the same Wi-Fi. On Google TV / Android TV, enable **Settings → System → Power → Network standby / Wake on network** so Power can wake it from standby.
+- **Connection or pairing issues:** Open `⋮` → **Pair again**.
+- **Typing does nothing:** Tap **Search** inside the Type popup (or open a text field on your TV) before tapping Send.
