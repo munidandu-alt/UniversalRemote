@@ -9,7 +9,7 @@ Universal Remote
 Simple, zero-scroll TV remote for everyone — Google TV, Roku, Samsung, LG & IR.
 
 ## Full description (4000 characters max)
-A clean, simple universal TV remote designed to feel just like holding a real physical remote — easy to read and use for everyone, from kids to grandparents.
+A clean, simple universal TV remote designed to feel just like holding a real physical remote — clear, legible, and effortless for everyone in the household.
 
 ZERO SCROLLING. ZERO CLUTTER.
 • Every everyday button fits comfortably on one screen — no scrolling up and down

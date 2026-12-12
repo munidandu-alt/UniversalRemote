@@ -1075,7 +1075,7 @@ class MainActivity : Activity(), TvClientListener {
             .setTitle(getString(R.string.app_name))
             .setMessage(
                 "Version ${version ?: "?"}\n\n" +
-                    "A simple, zero-scroll universal TV remote designed to feel like a classic physical remote — easy for everyone from kids to elders.\n\n" +
+                    "A simple, zero-scroll universal TV remote designed to feel like a classic physical remote — clear, uncluttered, and effortless for everyone.\n\n" +
                     "Works with Google TV / Android TV, Roku, Samsung Smart TV, LG webOS, and phone IR blasters.\n\n" +
                     "100% local & private: no ads, no accounts, no tracking.\n\n" +
                     getString(R.string.disclaimer)
