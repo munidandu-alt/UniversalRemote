@@ -66,14 +66,20 @@ class CertManager(context: Context) {
     }
 
     val sslContext: SSLContext by lazy {
-        val password = "tclremote".toCharArray()
+        // This keystore lives only long enough to initialise the TLS key managers.
+        val random = SecureRandom()
         val ks = KeyStore.getInstance(KeyStore.getDefaultType())
         ks.load(null, null)
-        ks.setKeyEntry("client", privateKey, password, arrayOf(certificate))
         val kmf = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm())
-        kmf.init(ks, password)
+        val password = CharArray(32) { "0123456789abcdef"[random.nextInt(16)] }
+        try {
+            ks.setKeyEntry("client", privateKey, password, arrayOf(certificate))
+            kmf.init(ks, password)
+        } finally {
+            password.fill('\u0000')
+        }
         val ctx = SSLContext.getInstance("TLS")
-        ctx.init(kmf.keyManagers, arrayOf(TvTrustManager(pins)), SecureRandom())
+        ctx.init(kmf.keyManagers, arrayOf(TvTrustManager(pins)), random)
         ctx
     }
 

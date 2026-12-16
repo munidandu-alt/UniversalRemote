@@ -1,74 +1,60 @@
-# Publishing on Google Play
+# Releasing Universal Remote on Google Play
 
-Everything the app needs is in this repo. The steps below are the ones only you can do in
-Play Console.
+This checklist is for maintainers. You can [build a debug APK](README.md#build-a-debug-apk) without a Play account or an upload key.
 
-## 1. Create your upload key (once, keep it safe)
+## 1. Prepare signing
+
+For an existing Play listing, use the registered upload key. Create a new key only when setting up a new app or following Google's upload-key reset process. Keep the keystore and a secure backup outside the repository.
+
+For a new app, run the command below from a private directory outside the checkout. Enter passwords interactively.
 
 ```powershell
 keytool -genkeypair -v -keystore upload.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000
 ```
 
-Keep `upload.jks` and its passwords somewhere safe outside the repo (a password manager).
-Then either:
+The [Gradle build](app/build.gradle.kts) reads `keystore.properties` from the project root, then falls back to environment variables. Use one of the following methods.
 
-**Build on your PC:** create `keystore.properties` next to `settings.gradle.kts` (it is git-ignored):
+### Local build
 
-```
-storeFile=upload.jks
-storePassword=...
+Create a private, Git-ignored `keystore.properties` next to `settings.gradle.kts`. Replace the example path and placeholders. Use forward slashes in Windows paths.
+
+```properties
+storeFile=C:/private/android/upload.jks
+storePassword=<keystore-password>
 keyAlias=upload
-keyPassword=...
+keyPassword=<key-password>
 ```
 
-and run `gradlew bundleRelease`. The bundle is `app/build/outputs/bundle/release/app-release.aab`.
+From the repository root, run `.\gradlew.bat bundleRelease` in PowerShell or `./gradlew bundleRelease` on macOS or Linux. The output is `app/build/outputs/bundle/release/app-release.aab`.
 
-**Or let GitHub build it:** in the repo's Settings > Secrets and variables > Actions, add
-`UPLOAD_KEYSTORE_BASE64` (output of `[Convert]::ToBase64String([IO.File]::ReadAllBytes("upload.jks"))`),
-`UPLOAD_STORE_PASSWORD`, `UPLOAD_KEY_ALIAS`, `UPLOAD_KEY_PASSWORD`. Each run then uploads a
-`Universal-Remote-play-bundle` artifact containing the signed `.aab`.
+### GitHub Actions
 
-Without a key, release builds are signed with the debug key: fine for sideloading, rejected by Play.
+The [build workflow](.github/workflows/build-apk.yml) runs on pushes and manual dispatches. It can use these Actions secrets under **Settings → Secrets and variables → Actions**.
 
-## 2. Host the privacy policy
+| Secret | Value |
+| --- | --- |
+| `UPLOAD_KEYSTORE_BASE64` | Base64 encoding of the upload keystore file |
+| `UPLOAD_STORE_PASSWORD` | Keystore password |
+| `UPLOAD_KEY_ALIAS` | Key alias |
+| `UPLOAD_KEY_PASSWORD` | Key password |
 
-Play requires a live, public privacy-policy URL. `docs/privacy.html` is ready:
-1. Host `docs/privacy.html` somewhere publicly accessible (Google Sites, Cloudflare Pages, Netlify, or a public GitHub Pages repo — GitHub Pages on a private repo requires a paid plan).
-2. Update `privacy_policy_url` in `app/src/main/res/values/strings.xml` to that public URL before building your final release `.aab` (the app's menu and About screen link to it).
+Base64 is reversible. Treat the encoded keystore like the original. Never put it in a tracked file, issue, screenshot or build log. Keep signing local if you do not want push builds to use the upload key.
 
-## 3. Play Console
+A successful build produces `Universal-Remote-apk` and `Universal-Remote-play-bundle` artifacts. **If the upload key is absent, this project signs release builds with the debug key.** Check the signing certificate before uploading an AAB. Compare its SHA-256 fingerprint with the upload certificate in Play Console.
 
-1. **Create app**: name "Universal Remote", app, free.
-2. **Play App Signing**: accept (Google holds the app signing key; you keep the upload key).
-3. **Store listing**: text in `store/listing.md`, icon `store/icon-512.png`,
-   feature graphic `store/feature-graphic.png`, and at least 2 phone screenshots from the real app.
-4. **App content**:
-   - Privacy policy: the public URL from step 2.
-   - Ads: No.
-   - App access: "All functionality is available without special access", and add a note:
-     "Controls smart TVs on the same Wi-Fi network (Google TV/Android TV, Roku, Samsung Tizen, LG webOS) or via built-in phone IR blaster. Tap Demo in the TV picker to test every button and theme without a TV."
-   - Content rating (IARC): category Utility/Productivity; answer No to all content questions.
-   - Target audience: 13+ (or 18+). Not designed for children.
-   - Data safety: **No data collected, no data shared.** The app sends button presses and
-     typed text only to the user's own TV on their local network; nothing reaches the developer
-     or any third party.
-   - Government app / financial / health: No.
-5. **Testing**: new personal developer accounts (created on or after Nov 13, 2023) must run a
-   **closed test with at least 12 testers opted in for 14 consecutive days** before production
-   access. Upload the signed `.aab` to the closed-testing track first.
-6. **Production**: promote the tested release.
+```powershell
+keytool -printcert -jarfile app/build/outputs/bundle/release/app-release.aab
+```
 
-## 4. Every update
+## 2. Check the release
 
-Bump `versionCode` (must always increase) and `versionName` in `app/build.gradle.kts`.
+- Increase `versionCode` for each new Play upload and set `versionName` in [app/build.gradle.kts](app/build.gradle.kts). Confirm the application ID is `dev.muni.universalremote`.
+- Test the release on a physical phone. Check **Select TV → Demo**, Wi-Fi discovery, pairing, reconnecting after a restart, typing and IR on supported hardware.
+- Open **⋮ → Privacy policy**. The [URL in the app](app/src/main/res/values/strings.xml) should open the [published policy](https://munidandu-alt.github.io/universalremote-privacy/). Keep the [local copy](docs/privacy.html) and [published source](https://github.com/munidandu-alt/universalremote-privacy/blob/main/index.html) in sync.
+- Review the [store listing](store/listing.md), [icon](store/icon-512.png) and [feature graphic](store/feature-graphic.png). Use current screenshots from the release build.
 
-## Policy notes already handled in the code
+## 3. Submit and test
 
-- Targets the current Android API level (36) and draws edge to edge.
-- No "trust all certificates" TLS code (Play blocks apps that have it): TV certificates are
-  pinned on first connection (TOFU) and checked on every connection after that.
-- Clean brand-neutral name (`Universal Remote`), package ID (`dev.muni.universalremote`),
-  and not-affiliated disclaimer; uses no third-party brand logos.
-- Nothing is backed up or copied to a new phone (`data_extraction_rules.xml`).
-- `android.hardware.consumerir` is marked `required="false"` so phones without an IR blaster remain eligible.
-- Every icon-only button has a content description for TalkBack.
+In Play Console, confirm the app signing setup, store listing, privacy URL and app access instructions. Review the data safety, audience, content rating and advertising declarations against the actual build. Reviewers can use **Demo** without a TV.
+
+Upload the signed bundle to a testing track. Check the pre-launch report and any account-specific testing requirements before promoting the tested build. See Google's [app signing guide](https://developer.android.com/studio/publish/app-signing) and [testing requirements](https://support.google.com/googleplay/android-developer/answer/14151465).

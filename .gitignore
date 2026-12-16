@@ -13,3 +13,13 @@ keystore.properties
 *.jks
 *.keystore
 google-services.json
+keystore.properties.*
+!keystore.properties.example
+*.p12
+*.pfx
+*.pkcs12
+*.pem
+*.key
+.env
+.env.*
+!.env.example
